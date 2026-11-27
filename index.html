@@ -5,13 +5,11 @@
     <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🗺️</text></svg>">
     <title>Academic cryptography in France</title>
     <script src="https://unpkg.com/cytoscape/dist/cytoscape.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/webcola@3.4.0/WebCola/cola.min.js"></script>
 
     <script src="https://unpkg.com/layout-base/layout-base.js"></script>
     <script src="https://unpkg.com/cose-base/cose-base.js"></script>
 
-    <!-- cola -->
-    <script src="https://cdn.jsdelivr.net/npm/cytoscape-cola@2.5.1/cytoscape-cola.min.js"></script>
+    <script src="cytoscape-euler.js"></script>
 
     <style>
         body {
@@ -75,17 +73,13 @@
             transform: translateY(0);
         }
 
-        #layout-fit {
-            top: 30px;
-        }
+        #layout-fit { top: 30px; }
 
-        #reload-layout {
-            bottom: 30px;
-        }
+        #reload-layout { bottom: 30px; }
 
-        .button-icon {
-            font-size: 18px;
-        }
+        #reset-layout { bottom: 80px; }
+
+        .button-icon { font-size: 18px; }
 
         .info-header {
             background: #0074D9;
@@ -96,7 +90,11 @@
             align-items: center;
         }
 
-        .info-header h3 { margin: 0; font-size: 18px; font-weight: 500; }
+        .info-header h3 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 500;
+        }
 
         #info-close {
             cursor: pointer;
@@ -104,6 +102,7 @@
             line-height: 1;
             opacity: 0.8;
         }
+
         #info-close:hover { opacity: 1; }
 
         .info-body { padding: 20px; }
@@ -129,11 +128,15 @@
             margin-bottom: 5px;
         }
 
-        #info-text {
+        .info-text {
             margin: 0;
             font-size: 14px;
             line-height: 1.6;
+        }
+
+        #info-text {
             color: #444;
+            font-style: italic;
         }
 
         .loader {
@@ -146,12 +149,12 @@
                 l16-2 1s infinite;
         }
         @keyframes l16-1 {
-            0%,100% {background-size:20% 100%}
-            33%,66% {background-size:20% 40%}
+            0%,100% { background-size:20% 100% }
+            33%,66% { background-size:20% 40% }
         }
         @keyframes l16-2 {
-            0%,33%   {background-position: 0 0   ,50% 100%,100% 0}
-            66%,100% {background-position: 0 100%,50% 0   ,100% 100%}
+            0%,33%   { background-position: 0 0   ,50% 100%,100% 0 }
+            66%,100% { background-position: 0 100%,50% 0   ,100% 100% }
         }
 
         #loader-container {
@@ -183,7 +186,10 @@
             box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         }
 
-        .search-icon { margin-right: 8px; opacity: 0.6; }
+        .search-icon {
+            margin-right: 8px;
+            opacity: 0.6;
+        }
 
         #node-search {
             border: none;
@@ -216,23 +222,91 @@
             color: white;
         }
 
-        .search-item small { display: block; opacity: 0.7; }
+        .search-item small {
+            display: block;
+            opacity: 0.7;
+        }
 
-        .icon img {
+        #help-button {
             position: fixed;
             bottom: 10px;
             right: 15px;
-            width: 35px;
-            cursor: pointer;
             z-index: 1;
+            background: none;
+            border: none;
+            padding: 0;
+            font-size: 30px;
+            line-height: 1;
+            cursor: pointer;
+            transition: transform 0.2s ease;
         }
+
+        #help-button:hover { transform: scale(1.15); }
+
+        #help-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.25);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #help-overlay.open { display: flex; }
+
+        #help-window {
+            width: min(560px, calc(100vw - 32px));
+            max-height: calc(100vh - 64px);
+            display: flex;
+            flex-direction: column;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(0, 116, 217, 0.3);
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+
+        #help-close {
+            cursor: pointer;
+            font-size: 24px;
+            line-height: 1;
+            opacity: 0.8;
+        }
+
+        #help-close:hover { opacity: 1; }
+
+        #help-window .info-body {
+            overflow-y: auto;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        #help-window .info-body h4 {
+            margin: 20px 0 6px;
+            font-size: 15px;
+            color: #0074D9;
+        }
+
+        #help-window .info-body h5 {
+            margin: 14px 0 4px;
+            font-size: 14px;
+        }
+
+        #help-window .info-body p,
+        #help-window .info-body ul { margin: 0 0 8px; }
+
+        #help-window .info-body a { color: #0074D9; }
     </style>
 </head>
 <body>
     <div id="search-container">
         <div class="search-box">
             <span class="search-icon">🔍</span>
-            <input type="text" id="node-search" placeholder="Rechercher quelqu'un" autocomplete="off">
+            <input type="text" id="node-search" placeholder="Find someone" autocomplete="off">
         </div>
         <div id="search-results"></div>
     </div>
@@ -241,33 +315,64 @@
         <div class="loader"></div>
     </div>
 
-    <div class="icon" id="github">
-        <a href="https://github.com/biskweet/cryptomap">
-            <img src="https://upload.wikimedia.org/wikipedia/commons/9/91/Octicons-mark-github.svg">
-        </a>
+    <button id="help-button" title="About" aria-label="About">❓</button>
+
+    <div id="help-overlay">
+        <div id="help-window" role="dialog" aria-modal="true" aria-labelledby="help-title">
+            <div class="info-header">
+                <h3 id="help-title">Cryptomap 🗺️</h3>
+                <span id="help-close">&times;</span>
+            </div>
+            <div class="info-body">
+                <p>A fun visualization of academic cryptography in France, showing the genealogy of PhD students.</p>
+                <p>All data is regularly updated from the source, Theses.fr.</p>
+
+                <h4>FAQ</h4>
+		<ol>
+		<li>
+                <h5>"My/someone's node does not appear on the visualization"</h5>
+		<p>It is possible that someone's node is missing. <b>This is generally normal</b> and it can happen for a few reasons:</p>
+                <ul>
+		    <li><b>The thesis does not exist in the source</b> -- this is often the case for theses defended before 1985.</li>
+		    <li><b>The thesis</b> (<em>thesis</em>, not <em>person</em>) <b>is not labeled with monitored tags,</b> namely: "cryptographie", "cryptanalyse", "cryptologie" or "cryptographie quantique".</li>
+		    <li><b>The thesis author does not have a dedicated page on Theses.fr</b> (usual symptom: the person's name shows up as plaintext on the thesis webpage, not as a hyperlink).</li>
+                </ul>
+		</li>
+
+		<li>
+                <h5>"My/someone's node shows invalid/incomplete/out of date information"</h5>
+                <p>It is most probably not a problem with cryptomap either. The information on Theses.fr can be incomplete, <a href="https://theses.fr/signaler" target="_blank">but you can fix it yourself</a> by requesting a change in the dedicated form.</p>
+		</li>
+            </div>
+        </div>
     </div>
 
 
     <div id="info-window">
         <div class="info-header">
-            <h3 id="info-title">Détails de la personne</h3>
+            <h3 id="info-title">Details on the person</h3>
             <span id="info-close">&times;</span>
         </div>
         <div class="info-body">
             <div class="info-badge" id="info-year"></div>
             <div class="info-content">
-                <strong>Détails</strong>
-                <p id="info-text"><a id="info-link" target="_blank"></a></p>
+                <strong>Details</strong>
+                <p class="info-text"><a id="info-link" target="_blank"></a></p>
+                <p class="info-text" id="info-text"></p>
             </div>
         </div>
     </div>
 
     <button id="layout-fit" class="fancy-button">
-        <span class="button-text">Ajuster à la fenêtre</span>
+        <span class="button-text">Adjust to view</span>
+    </button>
+
+    <button id="reset-layout" class="fancy-button">
+        <span class="button-text">Reset layout</span>
     </button>
 
     <button id="reload-layout" class="fancy-button">
-        <span class="button-text">Changer le layout</span>
+        <span class="button-text">Restart simulation</span>
     </button>
 
     <div id="container">
@@ -283,29 +388,38 @@
             document.getElementById("loader-container").style.display = 'block';
         }
 
+        // Same springs and masses as the precomputed layout (index.js), so the simulation
+        // starts near equilibrium; strong drag and a small time step keep the motion gentle.
+        const sqrtDeg = node => Math.sqrt(node.degree());
         const layout_data = {
-            name: 'cola',
-            randomize: false,
+            name: "euler",
+            springLength: edge => 90 + 20 * (sqrtDeg(edge.source()) + sqrtDeg(edge.target())),
+            springCoeff: 0.0002,
+            mass: node => 3 + node.degree(),
+            gravity: -10.0,
+            pull: 0.0,
+            theta: 0.5,
+            dragCoeff: 0.05,
+            movementThreshold: 1,
+            timeStep: 8,
             animate: true,
-            refresh: 1,
-            fit: true,
-            infinite: false,
-            padding: 30,
-            gravity: 0.9,
-	    nodeSpacing: (node) => 15 + node.degree() * 2,
+            maxIterations: 2000,
+            maxSimulationTime: 30000,
+            fit: false,
+            padding: 50
         }
 
         const style_data = [
             {
                 selector: 'node',
                 style: {
-		    // node dimensions
+                    // node dimensions
                     'shape': 'round-rectangle',
                     'width': 'label',
                     'height': 'label',
                     'padding': '10px',
 
-		    // node appearance
+                    // node appearance
                     'background-color': '#fff',
                     'border-width': 2,
                     'border-color': '#0074D9',
@@ -373,17 +487,26 @@
                 layout: { name: 'preset', fit: true }
             });
 
-            cy.layout(layout_data).run();
+            // cy.elements().components().forEach( async component => component.layout(layout_data).run() );
 
             const displayInfoWindow = (node) => {
                 document.getElementById('info-title').innerText = node.data('label');
                 document.getElementById('info-year').innerText = node.data('year')
-                    ? "Soutenue en " + node.data('year')
-                    : "Pas d'information de soutenance";
+                    ? "Defended in " + node.data('year')
+                    : "No defense information";
 
                 const infoLink = document.getElementById('info-link');
-                infoLink.href = "https://theses.fr/" + node.data("id");
-                infoLink.innerText = node.data('info') || "Voir le profil sur la page dédiée";
+                const infoText = document.getElementById('info-text');
+                if (node.data("id").startsWith('invalid')) {
+                    infoText.innerText = node.data('info') || "No defense information";
+                    infoLink.style.display = 'none';
+                    infoText.style.display = 'block';
+                } else {
+                    infoLink.innerText = node.data('info') || "See profile on dedicated page";
+                    infoLink.href = "https://theses.fr/" + node.data("id");
+                    infoText.style.display = 'none';
+                    infoLink.style.display = 'block';
+                }
             }
 
             const hideInfoWindow = () => {
@@ -400,10 +523,10 @@
 
                 // Highlight node and its direct connections
                 node.addClass('focused');
-                node.component().addClass('component');
+                // node.component().addClass('component');
 
                 const directNeighbors = node.neighborhood();
-                directNeighbors.removeClass('component');
+                // directNeighbors.removeClass('component');
                 directNeighbors.addClass('neighbors');
 
                 console.log('focused');
@@ -415,7 +538,7 @@
             const unfocus = () => {
                 hideInfoWindow();
 
-                cy.elements().removeClass('component');
+                // cy.elements().removeClass('component');
                 cy.elements().removeClass('neighbors');
                 cy.elements().removeClass('focused');
                 console.log('unfocused');
@@ -433,7 +556,8 @@
             });
 
             cy.on('tap', function(evt) {
-                if (evt.target === cy) unfocus();
+                if (evt.target === cy)
+                    unfocus();
             });
 
             cy.on('free', 'node', function() {
@@ -443,23 +567,48 @@
 
             document.getElementById('info-close').onclick = unfocus;
 
+            // Precomputed positions from data.json, to come back to after a simulation
+            const initialPositions = new Map(cy.nodes().map(node => [node.id(), { ...node.position() }]));
+            // Each running simulation with a promise that resolves on its 'layoutstop' event.
+            // stop() only takes effect on the next frame, which still writes the simulation's
+            // positions, so anything that sets positions must wait for the promises.
+            let runningLayouts = [];
+            const stopSimulation = () => {
+                const stopping = runningLayouts;
+                runningLayouts = [];
+                stopping.forEach(({ layout }) => layout.stop());
+                return Promise.all(stopping.map(({ stopped }) => stopped));
+            };
+
             document.getElementById('reload-layout').onclick = () => {
-                window.alert("This action can be computationally intensive -- please wait 1-2 minutes for the simulation to completely stabilize.")
+                window.alert("This action can be computationally intensive -- please wait a few seconds for the simulation to stabilize.")
                 showLoader();
                 unfocus();
-                layout_data.name = 'cose';
-                layout_data.refresh = 1e9;
-                cy.layout(layout_data).run();
+                stopSimulation().then(() => {
+                    runningLayouts = cy.elements().components().map(component => {
+                        const layout = component.layout(layout_data);
+                        const stopped = new Promise(resolve => layout.one('layoutstop', resolve));
+                        layout.run();
+                        return { layout, stopped };
+                    });
+                });
                 hideLoader();
-                cy.fit();
-
-                focus(tgt);
+                // cy.fit();
             };
 
-            document.getElementById('layout-fit').onclick = () => {
-                cy.fit();
+            document.getElementById('reset-layout').onclick = () => {
+                unfocus();
+                stopSimulation().then(() => cy.nodes().layout({
+                    name: 'preset',
+                    positions: node => initialPositions.get(node.id()),
+                    fit: false,
+                    animate: true,
+                    animationDuration: 800,
+                    animationEasing: 'ease-in-out-cubic',
+                }).run());
             };
 
+            document.getElementById('layout-fit').onclick = cy.fit;
             window.cy = cy;
 
             const searchInput = document.getElementById('node-search');
@@ -471,54 +620,53 @@
                 }
             });
 
-            cy.on("layoutstart", () => {
-                searchInput.disabled = true;
-            })
 
-            cy.on("layoutstop", () => {
-                cy.fit();
-                searchInput.disabled = false;
+            searchInput.addEventListener("input", () => {
+                const query = searchInput.value.toLowerCase();
+                resultsContainer.innerHTML = '';
 
-                searchInput.addEventListener("input", () => {
-                    const query = searchInput.value.toLowerCase();
-                    resultsContainer.innerHTML = '';
+                const matches = cy.nodes().filter(n => n.data("label").toLowerCase().includes(query));
 
-                    const matches = cy.nodes().filter(n => n.data("label").toLowerCase().includes(query));
+                if (matches.length > 0) {
+                    resultsContainer.style.display = "block";
 
-                    if (matches.length > 0) {
-                        resultsContainer.style.display = "block";
+                    matches.slice(0, 5).forEach( (node) => {
+                        const div = document.createElement("div");
+                        div.className = `search-item`;
+                        div.innerHTML = `<strong>${ node.data('label') }</strong>` +
+                                        `<small>Year ${ node.data('year') || 'unknown' }</small>`;
 
-                        matches.slice(0, 5).forEach( (node) => {
-                            const div = document.createElement("div");
-                            div.className = `search-item`;
-                            div.innerHTML = `<strong>${ node.data('label') }</strong>` +
-                                            `<small>Year ${ node.data('year') || 'unknown' }</small>`;
+                        div.onclick = function() {
+                            unfocus();
+                            focus(node);
+                            cy.fit();
 
-                            div.onclick = function() {
-                                unfocus();
-                                focus(node);
-                                cy.fit();
+                            setTimeout( () => {
+                                cy.animate({
+                                    zoom: { level: 1, position: node.position() },
+                                    duration: 1000,
+                                    easing: 'ease-in-out-quint'
+                                });
+                            }, 200);
 
-                                setTimeout( () => {
-                                    cy.animate({
-                                        zoom: { level: 1, position: node.position() },
-                                        duration: 1000,
-                                        easing: 'ease-in-out-quint'
-                                    });
-                                }, 200);
+                            resultsContainer.style.display = 'none';
+                            searchInput.value = node.data('label');
+                        };
 
-                                resultsContainer.style.display = 'none';
-                                searchInput.value = node.data('label');
-                            };
-
-                            resultsContainer.appendChild(div);
-                        });
-                    } else {
-                        resultsContainer.style.display = 'none';
-                    }
-                });
-            })
+                        resultsContainer.appendChild(div);
+                    });
+                } else {
+                    resultsContainer.style.display = 'none';
+                }
+            });
         }
+
+        const helpOverlay = document.getElementById('help-overlay');
+        const closeHelp = () => helpOverlay.classList.remove('open');
+        document.getElementById('help-button').onclick = () => helpOverlay.classList.add('open');
+        document.getElementById('help-close').onclick = closeHelp;
+        helpOverlay.addEventListener('click', e => { if (e.target === helpOverlay) closeHelp(); });
+        document.addEventListener('keydown', e => { if (e.key === 'Escape') closeHelp(); });
 
         fetch("data.json")
             .then(response => response.json())
