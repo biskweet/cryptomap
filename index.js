@@ -31,8 +31,8 @@ const reorderData = (data) => {
     const edges = data.edges;
 
     nodes.sort((n1, n2) =>
-        edges.filter(edge => edge.data.target == n1.data.id).length * 1e6 + parseInt(n1.data.year || "1970")
-            - edges.filter(edge => edge.data.target == n2.data.id).length * 1e6 + parseInt(n2.data.year || "1970")
+        (edges.filter(edge => edge.data.target == n1.data.id).length * 1e6 + parseInt(n1.data.year || "1970"))
+            - (edges.filter(edge => edge.data.target == n2.data.id).length * 1e6 + parseInt(n2.data.year || "1970"))
     );
 
     const nodeIds = nodes.map(node => node.data.id);
@@ -131,8 +131,8 @@ const layout_euler = {
     // frame (10 ticks) and schedules the rest via requestAnimationFrame, so the
     // graph would be exported long before the simulation converges.
     animate: false,
-    maxIterations: 100000,
-    maxSimulationTime: 1000000,
+    maxIterations: 3000,
+    maxSimulationTime: 60000,
     fit: false,
     padding: 50
 }
